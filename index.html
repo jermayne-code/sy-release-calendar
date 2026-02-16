@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SY Release Calendar 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07070c;--surface:#0f1017;--border:#1e1f2e;--border-light:#2a2b3d;
+  --text:#e4e4ef;--text-dim:#6b6c7e;--text-muted:#44455a;
+  --mcgwn:#4F46E5;--marcus:#DC2626;--joel:#059669;--nia:#D97706;
+  --benji:#7C3AED;--cthru:#0891B2;--sixfour:#BE185D;
+  --fri:#10b981;--wed:#14b8a6;
+}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',system-ui,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+.container{max-width:1140px;margin:0 auto;padding:28px 24px}
+
+/* Header */
+.header h1{font-size:1.6rem;font-weight:700;letter-spacing:-0.03em;color:#fff}
+.header p{font-size:0.82rem;color:var(--text-dim);margin-top:4px}
+
+/* Status Banners */
+.banners{display:flex;flex-direction:column;gap:10px;margin:18px 0}
+.banner{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;border:1px solid}
+.banner-ok{background:rgba(16,185,129,0.06);border-color:rgba(16,185,129,0.15)}
+.banner-ok .badge{width:24px;height:24px;background:#10b981;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0}
+.banner-ok .label{color:#6ee7b7;font-weight:600;font-size:0.82rem}
+.banner-ok .detail{color:rgba(110,231,183,0.7);font-size:0.82rem}
+.banner-ct{background:rgba(8,145,178,0.06);border-color:rgba(8,145,178,0.15)}
+.banner-ct .badge{width:24px;height:24px;background:var(--cthru);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0}
+.banner-ct .label{color:#67e8f9;font-weight:600;font-size:0.82rem}
+.banner-ct .detail{color:rgba(103,232,249,0.7);font-size:0.82rem}
+
+/* Filters */
+.filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:20px}
+.filter-btn{padding:6px 14px;border-radius:999px;font-size:0.75rem;font-weight:500;border:none;cursor:pointer;transition:all .2s;font-family:inherit}
+.filter-btn.all{background:#fff;color:#000}
+.filter-btn.all.inactive{background:#1a1b2e;color:var(--text-dim)}
+.filter-btn.all.inactive:hover{background:#252640}
+.filter-btn.artist{color:#fff;opacity:0.8}
+.filter-btn.artist:hover{opacity:1}
+.filter-btn.artist.active{box-shadow:0 0 0 2px rgba(255,255,255,0.8)}
+.filter-btn .count{opacity:0.6}
+.legend{display:flex;align-items:center;gap:10px;margin-left:10px}
+.legend-item{display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-size:0.72rem;font-weight:500}
+.legend-fri{background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.2);color:#6ee7b7}
+.legend-wed{background:rgba(20,184,166,0.08);border:1px solid rgba(20,184,166,0.15);color:rgba(94,234,212,0.6)}
+.legend-dot{width:7px;height:7px;border-radius:50%}
+
+/* Calendar Grid */
+.months{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
+@media(max-width:900px){.months{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.months{grid-template-columns:1fr}}
+.month-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px}
+.month-title{text-align:center;font-size:0.82rem;font-weight:600;color:#fff;margin-bottom:10px}
+.day-headers{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:4px}
+.day-header{text-align:center;font-size:0.68rem;font-weight:500;color:var(--text-muted);padding:2px 0}
+.day-header.fri{color:var(--fri)}
+.day-header.wed{color:var(--wed)}
+.days-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.day-cell{height:38px;border-radius:6px;border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:default;transition:all .15s;position:relative}
+.day-cell.empty{border-color:transparent}
+.day-cell .num{font-size:0.72rem;font-weight:500;color:var(--text-muted)}
+.day-cell.open-fri{background:rgba(16,185,129,0.08);border-color:rgba(16,185,129,0.18)}
+.day-cell.open-fri .num{color:#6ee7b7}
+.day-cell.open-wed{background:rgba(20,184,166,0.05);border-color:rgba(20,184,166,0.1)}
+.day-cell.open-wed .num{color:rgba(94,234,212,0.55)}
+.day-cell.booked .num{color:#fff}
+.day-cell.dimmed{opacity:0.2}
+.day-cell.hovered{box-shadow:0 0 0 2px rgba(255,255,255,0.5);transform:scale(1.08);z-index:5}
+.dots{display:flex;gap:2px;margin-top:2px}
+.dot{width:5px;height:5px;border-radius:50%}
+
+/* Timeline */
+.timeline-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px}
+.timeline-card h2{font-size:0.82rem;font-weight:600;color:#fff;margin-bottom:14px}
+.timeline-row{display:flex;align-items:center;gap:12px;padding:5px 12px;border-radius:8px;transition:background .15s}
+.timeline-row:hover{background:rgba(255,255,255,0.03)}
+.timeline-row.dimmed{opacity:0.15}
+.timeline-date{font-size:0.72rem;font-weight:400;font-family:'JetBrains Mono',monospace;width:82px;flex-shrink:0}
+.timeline-date.fri{color:var(--fri)}
+.timeline-date.wed{color:var(--wed)}
+.timeline-date.other{color:var(--text-muted)}
+.timeline-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.timeline-name{font-size:0.75rem;color:#c8c8d8}
+.timeline-gap{font-size:0.62rem;font-family:'JetBrains Mono',monospace;color:rgba(103,232,249,0.45)}
+
+/* Tooltip */
+.tooltip{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1a1b2e;border:1px solid var(--border-light);border-radius:12px;padding:12px 20px;box-shadow:0 12px 40px rgba(0,0,0,0.6);z-index:100;min-width:280px;text-align:center;pointer-events:none}
+.tooltip .tt-date{font-size:0.82rem;font-weight:600;color:#fff}
+.tooltip .tt-artists{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}
+.tooltip .tt-pill{padding:3px 10px;border-radius:999px;font-size:0.72rem;font-weight:500;color:#fff}
+.tooltip .tt-open{margin-top:4px;font-size:0.72rem}
+.tooltip .tt-open.fri{color:#6ee7b7;font-weight:500}
+.tooltip .tt-open.wed{color:rgba(94,234,212,0.6);font-weight:500}
+.tooltip .tt-open.none{color:var(--text-muted)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script>
+const e=React.createElement,{useState}=React;
+
+const COLORS={mcgwn:"#4F46E5","Marcus Charles":"#DC2626","Joël Lobban":"#059669","Nia Nadurata":"#D97706",BenjiFlow:"#7C3AED",CThruRio:"#0891B2","646yf4t":"#BE185D"};
+
+const RELEASES=[
+{d:"2026-02-11",a:"mcgwn"},{d:"2026-03-20",a:"mcgwn"},{d:"2026-05-01",a:"mcgwn"},
+{d:"2026-03-27",a:"Marcus Charles"},{d:"2026-04-17",a:"Marcus Charles"},{d:"2026-05-29",a:"Marcus Charles"},
+{d:"2026-04-24",a:"Joël Lobban"},{d:"2026-06-03",a:"Joël Lobban"},{d:"2026-07-15",a:"Joël Lobban"},{d:"2026-08-05",a:"Joël Lobban"},
+{d:"2026-05-22",a:"Nia Nadurata"},{d:"2026-07-03",a:"Nia Nadurata"},{d:"2026-08-14",a:"Nia Nadurata"},
+{d:"2026-06-05",a:"BenjiFlow"},{d:"2026-07-17",a:"BenjiFlow"},{d:"2026-08-28",a:"BenjiFlow"},{d:"2026-10-09",a:"BenjiFlow"},
+{d:"2026-03-25",a:"CThruRio"},{d:"2026-04-22",a:"CThruRio"},{d:"2026-05-20",a:"CThruRio"},{d:"2026-06-17",a:"CThruRio"},
+{d:"2026-07-22",a:"CThruRio"},{d:"2026-08-19",a:"CThruRio"},{d:"2026-09-16",a:"CThruRio"},{d:"2026-10-14",a:"CThruRio"},
+{d:"2026-11-13",a:"CThruRio"},{d:"2026-12-11",a:"CThruRio"},
+{d:"2026-06-19",a:"646yf4t"},{d:"2026-07-31",a:"646yf4t"},{d:"2026-09-11",a:"646yf4t"},{d:"2026-10-23",a:"646yf4t"}
+];
+
+const RM={};RELEASES.forEach(r=>{if(!RM[r.d])RM[r.d]=[];RM[r.d].push(r.a)});
+const CTHRU=RELEASES.filter(r=>r.a==="CThruRio").map(r=>r.d);
+const MONTHS=[[2026,1,"February 2026"],[2026,2,"March 2026"],[2026,3,"April 2026"],[2026,4,"May 2026"],[2026,5,"June 2026"],[2026,6,"July 2026"],[2026,7,"August 2026"],[2026,8,"September 2026"],[2026,9,"October 2026"],[2026,10,"November 2026"],[2026,11,"December 2026"]];
+const DAYNAMES=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+function dim(y,m){return new Date(y,m+1,0).getDate()}
+function fdow(y,m){return new Date(y,m,1).getDay()}
+function fmt(y,m,d){return y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0")}
+function gapD(a,b){return Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/864e5)}
+
+function MonthGrid({y,m,label,filter,hov,setHov}){
+  const days=dim(y,m),fd=fdow(y,m),cells=[];
+  for(let i=0;i<fd;i++)cells.push(e("div",{key:"e"+i,className:"day-cell empty"}));
+  for(let d=1;d<=days;d++){
+    const ds=fmt(y,m,d),arts=RM[ds]||[],booked=arts.length>0;
+    const fri=new Date(y,m,d).getDay()===5,wed=new Date(y,m,d).getDay()===3;
+    const match=!filter||arts.includes(filter),dimmed=filter&&!match&&booked;
+    let cls="day-cell";
+    if(booked&&match)cls+=" booked";
+    else if(fri&&!booked)cls+=" open-fri";
+    else if(wed&&!booked)cls+=" open-wed";
+    if(dimmed)cls+=" dimmed";
+    if(hov===ds)cls+=" hovered";
+    const st=booked&&match?{backgroundColor:COLORS[arts[0]]+"33",borderColor:COLORS[arts[0]]+"88"}:{};
+    cells.push(e("div",{key:d,className:cls,style:st,onMouseEnter:()=>setHov(ds),onMouseLeave:()=>setHov(null)},
+      e("span",{className:"num"},d),
+      booked&&match?e("div",{className:"dots"},arts.map((a,i)=>e("div",{key:i,className:"dot",style:{backgroundColor:COLORS[a]}}))):null
+    ));
+  }
+  return e("div",{className:"month-card"},
+    e("div",{className:"month-title"},label),
+    e("div",{className:"day-headers"},DAYNAMES.map(n=>e("div",{key:n,className:"day-header"+(n==="Fri"?" fri":n==="Wed"?" wed":"")},n))),
+    e("div",{className:"days-grid"},cells)
+  );
+}
+
+function Tooltip({ds}){
+  if(!ds)return null;
+  const arts=RM[ds]||[],dt=new Date(ds+"T12:00:00");
+  const dayN=dt.toLocaleDateString("en-US",{weekday:"long"}),fmtd=dt.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});
+  const fri=dt.getDay()===5,wed=dt.getDay()===3;
+  return e("div",{className:"tooltip"},
+    e("div",{className:"tt-date"},dayN+", "+fmtd),
+    arts.length>0?e("div",{className:"tt-artists"},arts.map(a=>e("span",{key:a,className:"tt-pill",style:{backgroundColor:COLORS[a]}},a))):
+    e("div",{className:"tt-open "+(fri?"fri":wed?"wed":"none")},fri?"✓ Open Friday — ideal release day":wed?"✓ Open Wednesday — alternate release day":"Open")
+  );
+}
+
+function App(){
+  const[filter,setFilter]=useState(null),[hov,setHov]=useState(null);
+  const artists=Object.keys(COLORS),total=RELEASES.length;
+  let openFri=0;
+  MONTHS.forEach(([y,m])=>{const d=dim(y,m);for(let i=1;i<=d;i++){const ds=fmt(y,m,i);if(new Date(y,m,i).getDay()===5&&!RM[ds])openFri++}});
+  const gaps=CTHRU.slice(1).map((d,i)=>gapD(CTHRU[i],d));
+  const avg=Math.round(gaps.reduce((a,b)=>a+b,0)/gaps.length),mn=Math.min(...gaps),mx=Math.max(...gaps);
+
+  return e("div",{className:"container"},
+    e("div",{className:"header"},
+      e("h1",null,"SY Release Calendar 2026"),
+      e("p",null,total+" releases · "+openFri+" open Fridays remaining · No conflicts")
+    ),
+    e("div",{className:"banners"},
+      e("div",{className:"banner banner-ok"},
+        e("div",{className:"badge"},"✓"),
+        e("div",null,e("span",{className:"label"},"Schedule locked — "),e("span",{className:"detail"},"0 conflicts, all Fri/Wed, all gaps ≤ 42d, 7 artists across "+total+" releases"))
+      ),
+      e("div",{className:"banner banner-ct"},
+        e("div",{className:"badge"},"10"),
+        e("div",null,e("span",{className:"label"},"CThruRio: "),e("span",{className:"detail"},"10 releases · "+mn+"–"+mx+"d gaps (avg "+avg+"d) · Mar 25 → Dec 11"))
+      )
+    ),
+    e("div",{className:"filters"},
+      e("button",{className:"filter-btn all "+(filter?'inactive':''),onClick:()=>setFilter(null)},"All Artists"),
+      artists.map(a=>e("button",{key:a,className:"filter-btn artist"+(filter===a?" active":""),style:{backgroundColor:COLORS[a]},onClick:()=>setFilter(filter===a?null:a)},a," ",e("span",{className:"count"},"("+RELEASES.filter(r=>r.a===a).length+")"))),
+      e("div",{className:"legend"},
+        e("div",{className:"legend-item legend-fri"},e("div",{className:"legend-dot",style:{background:"#10b981"}}),"Open Fri"),
+        e("div",{className:"legend-item legend-wed"},e("div",{className:"legend-dot",style:{background:"#14b8a6",opacity:0.6}}),"Open Wed")
+      )
+    ),
+    e("div",{className:"months"},MONTHS.map(([y,m,l],i)=>e(MonthGrid,{key:i,y,m,label:l,filter,hov,setHov}))),
+    e("div",{className:"timeline-card"},
+      e("h2",null,"Release Timeline"),
+      [...RELEASES].sort((a,b)=>a.d.localeCompare(b.d)).map((r,i)=>{
+        const dt=new Date(r.d+"T12:00:00"),dn=dt.toLocaleDateString("en-US",{weekday:"short"}),fm=dt.toLocaleDateString("en-US",{month:"short",day:"numeric"});
+        const fri=dt.getDay()===5,wed=dt.getDay()===3,dimmed=filter&&r.a!==filter;
+        const ci=CTHRU.indexOf(r.d),gl=r.a==="CThruRio"&&ci>0?gapD(CTHRU[ci-1],r.d)+"d":null;
+        return e("div",{key:r.d+r.a+i,className:"timeline-row"+(dimmed?" dimmed":"")},
+          e("span",{className:"timeline-date "+(fri?"fri":wed?"wed":"other")},dn+" "+fm),
+          e("div",{className:"timeline-dot",style:{backgroundColor:COLORS[r.a]}}),
+          e("span",{className:"timeline-name"},r.a),
+          gl?e("span",{className:"timeline-gap"},gl+" gap"):null
+        )
+      })
+    ),
+    e(Tooltip,{ds:hov})
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("app")).render(e(App));
+</script>
+</body>
+</html>
